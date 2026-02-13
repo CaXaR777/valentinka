@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>валентинка</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3, #ffd1dc);
+  font-family: 'Poppins', sans-serif;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+#button {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 16px 32px;
+  font-size: 20px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  background: #ff4d8d;
+  color: white;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  z-index: 1000;
+  transition: transform 0.2s ease;
+}
+#button:active { transform: translate(-50%, -50%) scale(0.95); }
+#heart-container {
+  width: 300px;
+  height: 300px;
+  display: none;
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+}
+svg { width: 100%; height: 100%; }
+#heart-path {
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  animation: beat 1.8s infinite;
+}
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.15); }
+  50% { transform: scale(0.95); }
+  75% { transform: scale(1.1); }
+}
+#letter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 75%;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  color: white;
+  transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 1.5s ease 0.2s;
+  opacity: 0;
+  z-index: 10;
+}
+#letter.show { transform: translate(-50%, -50%) scale(1); opacity:1; }
+#title { font-family: 'Great Vibes', cursive; font-size: 28px; margin-bottom: 6px; }
+#text { font-size: 16px; margin-bottom: 8px; }
+#timer { font-size: 14px; line-height: 1.5; }
+.falling-element { position: fixed; top: -40px; font-size: 24px; pointer-events: none; opacity: 0.9; z-index:0; }
+.heart { color: #ff2d55; }
+.fire { color: #ff7f24; }
+.rose { color: #ff007f; }
+.cupcake { color: #ff99cc; }
+.kiss { color: #ff66b2; }
+.burn { color: #ff3333; }
+@keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<button id="button">Відкрити лист</button>
+<div id="heart-container">
+  <svg viewBox="0 0 32 29.6" id="heart-path">
+    <path d="M23.6,0c-2.9,0-5.4,1.7-6.6,4.1C15.8,1.7,13.3,0,10.4,0C4.7,0,0,4.7,0,10.4c0,6.3,5.5,11.4,13.7,18.1l2.3,1.8l2.3-1.8C26.5,21.8,32,16.7,32,10.4C32,4.7,27.3,0,23.6,0z" fill="#ff4d8d"></path>
+  </svg>
+  <div id="letter">
+    <div id="title">Для Нелі</div>
+    <div id="text">Моє серденько було вкрадене</div>
+    <div id="timer"></div>
+  </div>
+</div>
+<audio id="music" preload="auto">
+  <source src="https://cdn.pixabay.com/download/audio/2023/03/14/audio_1b2b8e6e1f.mp3" type="audio/mpeg">
+</audio>
+<script>
+const button = document.getElementById('button');
+const heartPath = document.getElementById('heart-path');
+const letter = document.getElementById('letter');
+const heartContainer = document.getElementById('heart-container');
+const timerEl = document.getElementById('timer');
+const music = document.getElementById('music');
+const startDate = new Date(2025,2,22,20,30,0);
+
+function updateTimer(){
+  const now = new Date();
+  let diff = now - startDate;
+  const days=Math.floor(diff/86400000); diff-=days*86400000;
+  const hours=Math.floor(diff/3600000); diff-=hours*3600000;
+  const minutes=Math.floor(diff/60000); diff-=minutes*60000;
+  const seconds=Math.floor(diff/1000);
+  timerEl.innerHTML=`<b>${days}</b> днів <b>${hours}</b> год <b>${minutes}</b> хв <b>${seconds}</b> сек<br> тому`;
+}
+setInterval(updateTimer,1000);
+updateTimer();
+
+function createFallingElement(type){
+  const el=document.createElement('div');
+  el.className='falling-element '+type;
+  switch(type){
+    case 'heart': el.textContent='❤️'; break;
+    // case 'fire': el.textContent='🔥'; break;
+    case 'rose': el.textContent='🌹'; break;
+    case 'kiss': el.textContent='💋'; break;
+    // case 'burn': el.textContent='❤️‍🔥'; break;
+  }
+  el.style.left=Math.random()*100+'vw';
+  el.style.fontSize=28+Math.random()*16+'px';
+  el.style.animation=`fall ${6+Math.random()*3}s linear forwards`; // падання трохи повільніше
+  el.style.zIndex=0;
+  document.body.insertBefore(el, heartContainer);
+  setTimeout(()=>el.remove(),9000);
+}
+
+function startFallingElements(){
+  setInterval(()=>{
+    for(let i=0;i<4;i++){
+      const types=['heart','fire','rose','kiss','burn'];
+      createFallingElement(types[Math.floor(Math.random()*types.length)]);
+    }
+  },250);
+}
+
+button.addEventListener('click', ()=>{
+  button.style.display='none';
+  heartContainer.style.display='block';
+  setTimeout(()=>{
+    heartPath.style.transform='scale(1)';
+    letter.classList.add('show');
+  },100);
+  music.volume=0.6;
+  music.play().catch(()=>{});
+  startFallingElements();
+});
+</script>
+</body>
+</html>
